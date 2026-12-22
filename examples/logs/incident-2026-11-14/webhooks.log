@@ -1,0 +1,7 @@
+2026-11-14T10:02:04.900Z INFO  webhook charge.succeeded psp_id=ch_3Qw9 order=ord_8812 amount_minor=4999
+2026-11-14T10:02:05.010Z INFO  webhook charge.succeeded psp_id=ch_3Qx1 order=ord_8812 amount_minor=4999
+2026-11-14T10:02:05.011Z WARN  orders order=ord_8812 already paid, second charge ch_3Qx1 recorded as orphan
+2026-11-14T10:02:11.200Z INFO  webhook charge.succeeded psp_id=ch_3Qx2 order=ord_8813 amount_minor=1250
+2026-11-14T10:02:11.300Z INFO  webhook charge.succeeded psp_id=ch_3Qx4 order=ord_8813 amount_minor=1250
+2026-11-14T10:02:11.301Z WARN  orders order=ord_8813 already paid, second charge ch_3Qx4 recorded as orphan
+2026-11-14T10:20:00.000Z INFO  support ticket from +44 7700 900123: "charged twice for one order"

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.guarded-reviewer/
+coverage/
+*.log
+!examples/logs/**/*.log

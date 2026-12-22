@@ -1,0 +1,7 @@
+{
+  "id": "clean-rename-refactor",
+  "kind": "clean",
+  "title": "Rename settlement helpers",
+  "diff": "diff --git a/src/settlement/batch.ts b/src/settlement/batch.ts\nindex 030c8e8..bfb108d 100644\n--- a/src/settlement/batch.ts\n+++ b/src/settlement/batch.ts\n@@ -1,5 +1,6 @@\n-export function groupByDay(items: { settledOn: string; amountMinor: bigint }[]) {\n-  const out = new Map<string, bigint>();\n-  for (const i of items) out.set(i.settledOn, (out.get(i.settledOn) ?? 0n) + i.amountMinor);\n-  return out;\n+/** Sum settled amounts per settlement date (YYYY-MM-DD, as reported by the PSP). */\n+export function totalsBySettlementDate(items: { settledOn: string; amountMinor: bigint }[]) {\n+  const totals = new Map<string, bigint>();\n+  for (const item of items) totals.set(item.settledOn, (totals.get(item.settledOn) ?? 0n) + item.amountMinor);\n+  return totals;\n }\n",
+  "expected": []
+}

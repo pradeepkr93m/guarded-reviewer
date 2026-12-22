@@ -1,0 +1,7 @@
+{
+  "id": "clean-idempotent-charge",
+  "kind": "clean",
+  "title": "Store idempotency keys with the charge",
+  "diff": "diff --git a/src/charges/create.ts b/src/charges/create.ts\nindex d9ec0a7..f312320 100644\n--- a/src/charges/create.ts\n+++ b/src/charges/create.ts\n@@ -3,13 +3,15 @@ import { db } from \"./db\";\n \n export async function createCharge(req: Request, res: Response) {\n   const { orderId, amountMinor, currency } = req.body;\n+  const key = req.header(\"Idempotency-Key\");\n+  if (!key) return res.status(400).json({ error: \"Idempotency-Key header required\" });\n+  const existing = await db.charges.findByIdempotencyKey(key);\n+  if (existing) return res.json({ id: existing.pspId });\n   const order = await db.orders.get(orderId);\n   if (!order) return res.status(404).end();\n-  const charge = await psp.charges.create({\n-    amount: amountMinor,\n-    currency,\n-    idempotencyKey: req.header(\"Idempotency-Key\"),\n-  });\n-  await db.charges.insert({ orderId, pspId: charge.id, amountMinor });\n+  const charge = await psp.charges.create({ amount: amountMinor, currency, idempotencyKey: key });\n+  // Unique index on idempotency_key: a concurrent duplicate fails here and the\n+  // client retries into the findByIdempotencyKey branch above.\n+  await db.charges.insert({ orderId, pspId: charge.id, amountMinor, idempotencyKey: key });\n   return res.json({ id: charge.id });\n }\n",
+  "expected": []
+}

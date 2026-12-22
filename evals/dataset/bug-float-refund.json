@@ -1,0 +1,16 @@
+{
+  "id": "bug-float-refund",
+  "kind": "bug",
+  "title": "Support partial refunds from the dashboard",
+  "diff": "diff --git a/src/refunds/partial.ts b/src/refunds/partial.ts\nindex efdcf85..1db90ce 100644\n--- a/src/refunds/partial.ts\n+++ b/src/refunds/partial.ts\n@@ -3,3 +3,9 @@ import { psp } from \"../psp\";\n export async function refund(chargeId: string, amountMinor: number) {\n   return psp.refunds.create({ charge: chargeId, amount: amountMinor });\n }\n+\n+// Dashboard sends a decimal string such as \"19.99\".\n+export async function refundFromDashboard(chargeId: string, amount: string) {\n+  const amountMinor = Math.round(parseFloat(amount) * 100);\n+  return refund(chargeId, amountMinor);\n+}\n",
+  "expected": [
+    {
+      "file": "src/refunds/partial.ts",
+      "line": 9,
+      "categories": [
+        "money_float"
+      ],
+      "note": "Float parsing and fixed x100 ignore currency exponent (JPY, KWD) and float rounding."
+    }
+  ]
+}

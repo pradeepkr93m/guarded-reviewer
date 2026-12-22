@@ -1,0 +1,21 @@
+{
+  "key": "bug-float-refund",
+  "model": "claude-opus-5-6",
+  "source": "hand-authored",
+  "status": "ok",
+  "output": {
+    "summary": "Decimal string parsed with parseFloat and scaled by a fixed 100.",
+    "findings": [
+      {
+        "file": "src/refunds/partial.ts",
+        "line": 9,
+        "category": "money_float",
+        "severity": "high",
+        "title": "Float parsing of refund amount",
+        "explanation": "parseFloat and *100 are wrong for zero- and three-decimal currencies and can misround.",
+        "suggestion": "Parse the decimal string into integer minor units with the currency's exponent.",
+        "confidence": 0.92
+      }
+    ]
+  }
+}

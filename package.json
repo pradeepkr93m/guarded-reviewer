@@ -1,0 +1,34 @@
+{
+  "name": "guarded-reviewer",
+  "version": "0.1.0",
+  "description": "Guardrailed AI pull-request reviewer and incident triage for payments code, built on the Claude API: PII/secret redaction, cost caps, latency budget, confidence threshold, and an eval regression gate.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Pradeep Kumar",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "guarded-reviewer": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "test": "vitest run",
+    "review": "tsx src/cli.ts review",
+    "triage": "tsx src/cli.ts triage",
+    "eval": "tsx evals/run.ts",
+    "eval:fixture": "tsx evals/run.ts --mode fixture",
+    "eval:live": "tsx evals/run.ts --mode live"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

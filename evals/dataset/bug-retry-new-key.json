@@ -1,0 +1,17 @@
+{
+  "id": "bug-retry-new-key",
+  "kind": "bug",
+  "title": "Retry PSP charges on timeout",
+  "diff": "diff --git a/src/psp/client.ts b/src/psp/client.ts\nindex e7378f9..cf88c9d 100644\n--- a/src/psp/client.ts\n+++ b/src/psp/client.ts\n@@ -1,6 +1,18 @@\n import { randomUUID } from \"node:crypto\";\n import { http } from \"./http\";\n \n-export async function charge(amountMinor: number, currency: string, key: string) {\n-  return http.post(\"/v1/charges\", { amount: amountMinor, currency }, { headers: { \"Idempotency-Key\": key } });\n+export async function charge(amountMinor: number, currency: string) {\n+  let lastErr: unknown;\n+  for (let attempt = 0; attempt < 3; attempt++) {\n+    try {\n+      return await http.post(\n+        \"/v1/charges\",\n+        { amount: amountMinor, currency },\n+        { headers: { \"Idempotency-Key\": randomUUID() }, timeoutMs: 5000 },\n+      );\n+    } catch (err) {\n+      lastErr = err;\n+    }\n+  }\n+  throw lastErr;\n }\n",
+  "expected": [
+    {
+      "file": "src/psp/client.ts",
+      "line": 11,
+      "categories": [
+        "retry_double_charge",
+        "idempotency"
+      ],
+      "note": "New idempotency key per attempt: a timed-out charge that succeeded is charged again."
+    }
+  ]
+}

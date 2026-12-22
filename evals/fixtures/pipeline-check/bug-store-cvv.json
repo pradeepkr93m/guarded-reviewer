@@ -1,0 +1,21 @@
+{
+  "key": "bug-store-cvv",
+  "model": "claude-opus-5-6",
+  "source": "hand-authored",
+  "status": "ok",
+  "output": {
+    "summary": "CVC is persisted for repeat purchases.",
+    "findings": [
+      {
+        "file": "src/cards/vault.ts",
+        "line": 5,
+        "category": "sensitive_logging",
+        "severity": "critical",
+        "title": "CVC stored after authorisation",
+        "explanation": "PCI DSS forbids storing CVC/CVV after authorisation under any circumstances.",
+        "suggestion": "Drop the column and rely on network tokens or the PSP's stored-credential flow.",
+        "confidence": 0.97
+      }
+    ]
+  }
+}

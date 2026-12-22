@@ -1,0 +1,75 @@
+name: guarded-reviewer
+description: Guardrailed, non-blocking AI review of pull requests for payments risks (Claude API).
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  anthropic-api-key:
+    description: Claude API key. Pass from a repository secret; never hard-code.
+    required: true
+  github-token:
+    description: Token used to read the diff and post a COMMENT review.
+    default: ${{ github.token }}
+  model:
+    description: Claude model id.
+    default: claude-opus-5-6
+  effort:
+    description: low | medium | high | xhigh | max
+    default: medium
+  max-run-usd:
+    description: Hard cost cap for one review run.
+    default: "1.00"
+  max-monthly-usd:
+    description: Hard cost cap per calendar month (UTC), tracked in a cached ledger.
+    default: "25.00"
+  min-confidence:
+    description: Findings below this confidence are not posted.
+    default: "0.7"
+  latency-budget-ms:
+    description: Wall-clock budget for the whole run.
+    default: "180000"
+  max-comments:
+    description: Cap on inline comments per review.
+    default: "15"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    # The monthly ledger survives between runs via the Actions cache. A new
+    # cache entry is saved per run (keys are immutable); restore picks the latest.
+    - uses: actions/cache/restore@v4
+      with:
+        path: .guarded-reviewer/ledger.json
+        key: guarded-reviewer-ledger-${{ github.run_id }}
+        restore-keys: guarded-reviewer-ledger-
+
+    - name: Install and build
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --no-audit --no-fund && npm run build
+
+    - name: Review
+      shell: bash
+      env:
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        GR_MODEL: ${{ inputs.model }}
+        GR_EFFORT: ${{ inputs.effort }}
+        GR_MAX_RUN_USD: ${{ inputs.max-run-usd }}
+        GR_MAX_MONTHLY_USD: ${{ inputs.max-monthly-usd }}
+        GR_MIN_CONFIDENCE: ${{ inputs.min-confidence }}
+        GR_LATENCY_BUDGET_MS: ${{ inputs.latency-budget-ms }}
+        GR_MAX_COMMENTS: ${{ inputs.max-comments }}
+        GR_LEDGER_PATH: ${{ github.workspace }}/.guarded-reviewer/ledger.json
+      run: node "${{ github.action_path }}/dist/cli.js" review
+
+    - uses: actions/cache/save@v4
+      if: always()
+      with:
+        path: .guarded-reviewer/ledger.json
+        key: guarded-reviewer-ledger-${{ github.run_id }}

@@ -1,0 +1,29 @@
+# Copy to .github/workflows/review.yml in the repository you want reviewed.
+name: AI review (advisory)
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+# Read code, write review comments. No `contents: write`, so this job cannot
+# push or merge even if the tool were compromised.
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Secrets are not exposed to fork PRs; skip instead of failing.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: pradeepkr93m/guarded-reviewer@v0
+        with:
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          max-run-usd: "1.00"
+          max-monthly-usd: "25.00"

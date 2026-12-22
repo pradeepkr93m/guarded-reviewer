@@ -1,0 +1,11 @@
+2026-11-14T10:01:58.112Z INFO  checkout POST /v1/charges order=ord_8812 amount_minor=4999 currency=GBP customer=c.okafor@mailbox.test
+2026-11-14T10:02:03.540Z WARN  psp-client timeout after 5000ms POST /v1/charges attempt=1 idem_key=6f1c0a2e order=ord_8812
+2026-11-14T10:02:03.541Z INFO  psp-client retrying attempt=2 idem_key=b93d77f1 order=ord_8812
+2026-11-14T10:02:04.020Z INFO  psp-client charge ok psp_id=ch_3Qx1 order=ord_8812 attempt=2
+2026-11-14T10:02:04.300Z DEBUG psp-client request body {"card":{"number":"4111 1111 1111 1111","cvc":"123"},"amount":4999}
+2026-11-14T10:02:10.000Z WARN  psp-client timeout after 5000ms POST /v1/charges attempt=1 idem_key=11aa9c0d order=ord_8813
+2026-11-14T10:02:10.001Z INFO  psp-client retrying attempt=2 idem_key=7e2b4410 order=ord_8813
+2026-11-14T10:02:10.480Z INFO  psp-client charge ok psp_id=ch_3Qx4 order=ord_8813 attempt=2
+2026-11-14T10:05:00.000Z WARN  psp-client 212 timeouts in last 5m (baseline 2), p99 latency 5000ms
+2026-11-14T10:17:42.900Z INFO  deploy rollback psp-client v2.14.0 -> v2.13.2 by on-call
+2026-11-14T10:18:30.000Z INFO  psp-client timeouts back to baseline

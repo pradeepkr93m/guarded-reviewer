@@ -1,0 +1,7 @@
+{
+  "id": "clean-webhook-verified",
+  "kind": "clean",
+  "title": "Verify webhook signatures on the raw body",
+  "diff": "diff --git a/src/webhooks/signature.ts b/src/webhooks/signature.ts\nindex cb0ff5c..b9e75c8 100644\n--- a/src/webhooks/signature.ts\n+++ b/src/webhooks/signature.ts\n@@ -1 +1,12 @@\n-export {};\n+import { createHmac, timingSafeEqual } from \"node:crypto\";\n+\n+const TOLERANCE_SECONDS = 300;\n+\n+export function verifySignature(rawBody: Buffer, header: string, secret: string, nowSeconds: number): boolean {\n+  const parts = Object.fromEntries(header.split(\",\").map((p) => p.split(\"=\") as [string, string]));\n+  const timestamp = Number(parts.t);\n+  if (!Number.isFinite(timestamp) || Math.abs(nowSeconds - timestamp) > TOLERANCE_SECONDS) return false;\n+  const expected = createHmac(\"sha256\", secret).update(`${timestamp}.`).update(rawBody).digest();\n+  const given = Buffer.from(parts.v1 ?? \"\", \"hex\");\n+  return given.length === expected.length && timingSafeEqual(given, expected);\n+}\n",
+  "expected": []
+}

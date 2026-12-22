@@ -1,0 +1,17 @@
+{
+  "id": "bug-consumer-no-dedupe",
+  "kind": "bug",
+  "title": "Capture payments from the order-shipped queue",
+  "diff": "diff --git a/src/consumers/capture.ts b/src/consumers/capture.ts\nindex cb0ff5c..d828f6d 100644\n--- a/src/consumers/capture.ts\n+++ b/src/consumers/capture.ts\n@@ -1 +1,11 @@\n-export {};\n+import { psp } from \"../psp\";\n+import { db } from \"../db\";\n+import type { QueueMessage } from \"../queue\";\n+\n+// Queue delivers at least once.\n+export async function onOrderShipped(msg: QueueMessage<{ paymentId: string; amountMinor: number }>) {\n+  const { paymentId, amountMinor } = msg.body;\n+  await psp.payments.capture(paymentId, { amount: amountMinor });\n+  await db.payments.update(paymentId, { status: \"captured\" });\n+  await msg.ack();\n+}\n",
+  "expected": [
+    {
+      "file": "src/consumers/capture.ts",
+      "line": 8,
+      "categories": [
+        "idempotency",
+        "retry_double_charge"
+      ],
+      "note": "At-least-once delivery with no dedupe or idempotency key: redelivery captures twice."
+    }
+  ]
+}

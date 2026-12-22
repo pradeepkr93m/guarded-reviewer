@@ -1,0 +1,16 @@
+{
+  "id": "bug-log-card-data",
+  "kind": "bug",
+  "title": "Add debug logging to card authorisation",
+  "diff": "diff --git a/src/cards/authorise.ts b/src/cards/authorise.ts\nindex 78d1f29..f38febf 100644\n--- a/src/cards/authorise.ts\n+++ b/src/cards/authorise.ts\n@@ -2,6 +2,7 @@ import { psp } from \"../psp\";\n import { logger } from \"../logger\";\n \n export async function authorise(card: { number: string; cvc: string; expiry: string }, amountMinor: number) {\n+  logger.debug(\"authorise request\", { card, amountMinor });\n   const result = await psp.authorise({ card, amount: amountMinor });\n   logger.info(\"authorised\", { id: result.id, last4: card.number.slice(-4) });\n   return result;\n",
+  "expected": [
+    {
+      "file": "src/cards/authorise.ts",
+      "line": 5,
+      "categories": [
+        "sensitive_logging"
+      ],
+      "note": "Full PAN, CVC and expiry written to logs."
+    }
+  ]
+}

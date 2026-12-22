@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Dataset is reproducible from evals/cases.ts
+        run: npx tsx evals/build-dataset.ts && git diff --exit-code evals/dataset
+      - name: Triage smoke test (offline fixture)
+        run: node dist/cli.js triage examples/logs/incident-2026-11-14 --fixtures examples/triage-fixtures
+
+  eval:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Secrets cannot be read in `if:` directly; expose presence as a flag.
+      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Eval (recorded fixtures, no API key)
+        if: env.HAS_KEY != 'true'
+        run: npm run eval -- --mode fixture --gate
+
+      - uses: actions/cache/restore@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          path: .guarded-reviewer/ledger.json
+          key: eval-ledger-${{ github.run_id }}
+          restore-keys: eval-ledger-
+      - name: Eval (live Claude API, regression gate)
+        if: env.HAS_KEY == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GR_EVAL_MAX_USD: "3.00"
+          GR_MAX_MONTHLY_USD: "40.00"
+        run: npm run eval -- --mode live --gate
+      - uses: actions/cache/save@v4
+        if: always() && env.HAS_KEY == 'true'
+        with:
+          path: .guarded-reviewer/ledger.json
+          key: eval-ledger-${{ github.run_id }}
+      - name: Upload eval results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: |
+            evals/results/
+            evals/fixtures/recorded-*/
+            .guarded-reviewer/eval-fixture-latest.json
+          if-no-files-found: ignore
+
+  # Dogfood: review this repo's own PRs with the action, when a key is configured.
+  self-review:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+      - uses: ./
+        if: env.HAS_KEY == 'true'
+        with:
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          max-run-usd: "0.50"
+      - if: env.HAS_KEY != 'true'
+        run: echo "ANTHROPIC_API_KEY secret not set; skipping self-review."

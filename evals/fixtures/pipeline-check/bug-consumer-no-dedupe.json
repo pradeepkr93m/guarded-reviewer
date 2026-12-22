@@ -1,0 +1,21 @@
+{
+  "key": "bug-consumer-no-dedupe",
+  "model": "claude-opus-5-6",
+  "source": "hand-authored",
+  "status": "ok",
+  "output": {
+    "summary": "Capture runs on an at-least-once queue without dedupe.",
+    "findings": [
+      {
+        "file": "src/consumers/capture.ts",
+        "line": 8,
+        "category": "idempotency",
+        "severity": "critical",
+        "title": "Redelivered message captures twice",
+        "explanation": "The queue redelivers on ack failure or consumer crash after capture; nothing records that this message or payment was already captured, so the PSP capture runs again.",
+        "suggestion": "Pass an idempotency key derived from the message id to capture, and record processed message ids in the same transaction as the status update.",
+        "confidence": 0.93
+      }
+    ]
+  }
+}

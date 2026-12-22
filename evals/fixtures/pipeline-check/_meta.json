@@ -1,0 +1,5 @@
+{
+  "model": "claude-opus-5-6",
+  "source": "hand-authored",
+  "note": "Hand-written responses that exercise the pipeline and scorer (redaction, line mapping, confidence filter, not-in-diff drop, misses and a false positive). They are NOT model output and carry no token usage, so fixture runs report $0 and 0 ms. Live runs record their own fixture sets next to this one."
+}

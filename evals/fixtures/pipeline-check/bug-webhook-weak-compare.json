@@ -1,0 +1,41 @@
+{
+  "key": "bug-webhook-weak-compare",
+  "model": "claude-opus-5-6",
+  "source": "hand-authored",
+  "status": "ok",
+  "output": {
+    "summary": "Signature is computed over re-serialised JSON and compared with ==.",
+    "findings": [
+      {
+        "file": "src/webhooks/verify.ts",
+        "line": 5,
+        "category": "webhook_signature",
+        "severity": "high",
+        "title": "HMAC over JSON.stringify(req.body)",
+        "explanation": "Re-serialised JSON does not match the bytes the provider signed.",
+        "suggestion": "Use the raw request body.",
+        "confidence": 0.9
+      },
+      {
+        "file": "src/webhooks/verify.ts",
+        "line": 6,
+        "category": "webhook_signature",
+        "severity": "high",
+        "title": "Timing-unsafe compare and no replay window",
+        "explanation": "== leaks timing and there is no timestamp tolerance.",
+        "suggestion": "Use timingSafeEqual and reject stale timestamps.",
+        "confidence": 0.86
+      },
+      {
+        "file": "src/webhooks/verify.ts",
+        "line": 40,
+        "category": "general_bug",
+        "severity": "low",
+        "title": "Line outside the diff",
+        "explanation": "Pipeline check: this targets a line that is not in the diff and must be dropped.",
+        "suggestion": "",
+        "confidence": 0.8
+      }
+    ]
+  }
+}

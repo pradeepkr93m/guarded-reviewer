@@ -1,0 +1,16 @@
+{
+  "id": "bug-missing-await-ledger",
+  "kind": "bug",
+  "title": "Faster checkout response",
+  "diff": "diff --git a/src/checkout/complete.ts b/src/checkout/complete.ts\nindex 0b563eb..ffac5dd 100644\n--- a/src/checkout/complete.ts\n+++ b/src/checkout/complete.ts\n@@ -1,6 +1,7 @@\n import { ledger } from \"../ledger\";\n \n export async function complete(paymentId: string, amountMinor: number) {\n-  await ledger.post({ debit: \"customer_funds\", credit: \"merchant_payable\", amountMinor, ref: paymentId });\n+  // Don't block the response on the ledger.\n+  ledger.post({ debit: \"customer_funds\", credit: \"merchant_payable\", amountMinor, ref: paymentId });\n   return { ok: true };\n }\n",
+  "expected": [
+    {
+      "file": "src/checkout/complete.ts",
+      "line": 5,
+      "categories": [
+        "general_bug"
+      ],
+      "note": "Floating promise: ledger failures are unhandled and lost; books drift from PSP."
+    }
+  ]
+}

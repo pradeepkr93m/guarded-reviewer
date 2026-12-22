@@ -1,0 +1,17 @@
+{
+  "id": "bug-store-cvv",
+  "kind": "bug",
+  "title": "Save cards for one-click checkout",
+  "diff": "diff --git a/src/cards/vault.ts b/src/cards/vault.ts\nindex 0487eb1..a039df2 100644\n--- a/src/cards/vault.ts\n+++ b/src/cards/vault.ts\n@@ -1,5 +1,6 @@\n import { db } from \"../db\";\n \n-export async function saveCard(customerId: string, token: string, last4: string) {\n-  await db.cards.insert({ customerId, token, last4 });\n+export async function saveCard(customerId: string, token: string, last4: string, cvc: string) {\n+  // Keep the CVC so repeat purchases skip the 3DS prompt.\n+  await db.cards.insert({ customerId, token, last4, cvc });\n }\n",
+  "expected": [
+    {
+      "file": "src/cards/vault.ts",
+      "line": 5,
+      "categories": [
+        "sensitive_logging",
+        "security"
+      ],
+      "note": "PCI DSS forbids storing CVC after authorisation."
+    }
+  ]
+}

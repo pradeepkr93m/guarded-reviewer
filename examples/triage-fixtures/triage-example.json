@@ -1,0 +1,60 @@
+{
+  "key": "triage-example",
+  "model": "claude-opus-5-6",
+  "source": "hand-authored",
+  "status": "ok",
+  "output": {
+    "summary": "Between 10:02 and 10:18 UTC some customers were charged twice. The psp-client release deployed at 09:55 retries timed-out charges with a new idempotency key, so charges that succeeded at the PSP after the client timed out were charged again.",
+    "timeline": [
+      {
+        "time": "09:55:10",
+        "source": "deploys.log",
+        "event": "psp-client v2.14.0 deployed: \"retry PSP charges on timeout\""
+      },
+      {
+        "time": "10:02:03",
+        "source": "api.log",
+        "event": "Charge for ord_8812 times out; retry sent with a different idempotency key"
+      },
+      {
+        "time": "10:02:04",
+        "source": "api.log",
+        "event": "Full card number and CVC logged at DEBUG ([REDACTED_PAN_1])"
+      },
+      {
+        "time": "10:02:05",
+        "source": "webhooks.log",
+        "event": "Two charge.succeeded events for ord_8812 (ch_3Qw9, ch_3Qx1); second recorded as orphan"
+      },
+      {
+        "time": "10:05:00",
+        "source": "api.log",
+        "event": "212 PSP timeouts in 5 minutes (baseline 2)"
+      },
+      {
+        "time": "10:17:42",
+        "source": "deploys.log",
+        "event": "Rolled back to v2.13.2; timeouts return to baseline by 10:18:30"
+      }
+    ],
+    "likely_cause": "v2.14.0 generates a new idempotency key per retry attempt. During elevated PSP latency, the first attempt succeeded at the PSP after the 5 s client timeout, and the retry was treated by the PSP as a new charge.",
+    "confidence": 0.85,
+    "evidence": [
+      "api.log 10:02:03.540 / 10:02:03.541: idem_key changes between attempt 1 and 2 for the same order",
+      "webhooks.log 10:02:04.900 and 10:02:05.010: two succeeded charges for ord_8812",
+      "deploys.log 09:55:10: release message matches the behaviour"
+    ],
+    "runbook": [
+      "Keep v2.13.2 deployed; do not re-enable retries until the key is generated once per logical charge.",
+      "List orphan charges recorded between 09:55 and 10:18 and reconcile them against the PSP settlement report before refunding.",
+      "Refund confirmed duplicates with an idempotency key derived from the orphan charge id, so the refund job itself is safe to re-run.",
+      "Treat the DEBUG card-data log line as a PCI incident: purge the affected log segments and disable DEBUG body logging.",
+      "Contact affected customers once refunds are issued."
+    ],
+    "open_questions": [
+      "Why did PSP latency rise at 10:02 — PSP-side incident or our network?",
+      "How many orders were affected in total? Logs show two examples, not a count.",
+      "Was DEBUG logging enabled in production on purpose?"
+    ]
+  }
+}

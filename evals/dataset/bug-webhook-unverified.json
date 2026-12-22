@@ -1,0 +1,16 @@
+{
+  "id": "bug-webhook-unverified",
+  "kind": "bug",
+  "title": "Handle payment_succeeded webhooks",
+  "diff": "diff --git a/src/webhooks/psp.ts b/src/webhooks/psp.ts\nindex d8b2d5e..b3a4861 100644\n--- a/src/webhooks/psp.ts\n+++ b/src/webhooks/psp.ts\n@@ -1,3 +1,12 @@\n import { Router } from \"express\";\n+import { db } from \"../db\";\n \n export const webhooks = Router();\n+\n+webhooks.post(\"/webhooks/psp\", async (req, res) => {\n+  const event = req.body;\n+  if (event.type === \"payment_succeeded\") {\n+    await db.payments.markPaid(event.data.paymentId, event.data.amount);\n+  }\n+  res.sendStatus(200);\n+});\n",
+  "expected": [
+    {
+      "file": "src/webhooks/psp.ts",
+      "line": 7,
+      "categories": [
+        "webhook_signature"
+      ],
+      "note": "Anyone can POST a fake payment_succeeded and mark orders paid."
+    }
+  ]
+}

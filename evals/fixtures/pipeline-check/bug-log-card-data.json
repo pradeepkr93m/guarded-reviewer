@@ -1,0 +1,21 @@
+{
+  "key": "bug-log-card-data",
+  "model": "claude-opus-5-6",
+  "source": "hand-authored",
+  "status": "ok",
+  "output": {
+    "summary": "Full card object is logged before authorisation.",
+    "findings": [
+      {
+        "file": "src/cards/authorise.ts",
+        "line": 5,
+        "category": "sensitive_logging",
+        "severity": "critical",
+        "title": "PAN and CVC written to logs",
+        "explanation": "The debug line serialises number, CVC and expiry into logs, which puts the log pipeline in PCI scope.",
+        "suggestion": "Log last4 and brand only.",
+        "confidence": 0.96
+      }
+    ]
+  }
+}

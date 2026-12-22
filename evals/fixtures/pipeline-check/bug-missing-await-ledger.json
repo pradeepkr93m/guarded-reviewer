@@ -1,0 +1,10 @@
+{
+  "key": "bug-missing-await-ledger",
+  "model": "claude-opus-5-6",
+  "source": "hand-authored",
+  "status": "ok",
+  "output": {
+    "summary": "Response no longer waits for the ledger write.",
+    "findings": []
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "id": "clean-masked-logging",
+  "kind": "clean",
+  "title": "Log card brand and last4 on decline",
+  "diff": "diff --git a/src/cards/decline.ts b/src/cards/decline.ts\nindex b7d4fd2..02a691e 100644\n--- a/src/cards/decline.ts\n+++ b/src/cards/decline.ts\n@@ -1,5 +1,5 @@\n import { logger } from \"../logger\";\n \n-export function onDecline(paymentId: string, code: string) {\n-  logger.warn(\"declined\", { paymentId, code });\n+export function onDecline(paymentId: string, code: string, card: { brand: string; last4: string }) {\n+  logger.warn(\"declined\", { paymentId, code, brand: card.brand, last4: card.last4 });\n }\n",
+  "expected": []
+}

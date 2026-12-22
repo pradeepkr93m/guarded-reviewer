@@ -1,0 +1,7 @@
+{
+  "id": "clean-minor-units",
+  "kind": "clean",
+  "title": "Currency-aware minor unit conversion",
+  "diff": "diff --git a/src/money/minor.ts b/src/money/minor.ts\nindex cb0ff5c..d3a2df4 100644\n--- a/src/money/minor.ts\n+++ b/src/money/minor.ts\n@@ -1 +1,12 @@\n-export {};\n+const EXPONENT: Record<string, number> = { JPY: 0, KRW: 0, USD: 2, EUR: 2, GBP: 2, KWD: 3, BHD: 3 };\n+\n+/** Parse a decimal string like \"19.99\" into integer minor units without floats. */\n+export function toMinor(amount: string, currency: string): bigint {\n+  const exp = EXPONENT[currency];\n+  if (exp === undefined) throw new Error(`unsupported currency ${currency}`);\n+  const m = /^(\\d+)(?:\\.(\\d+))?$/.exec(amount);\n+  if (!m) throw new Error(\"invalid amount\");\n+  const frac = m[2] ?? \"\";\n+  if (frac.length > exp) throw new Error(\"too many decimal places\");\n+  return BigInt(m[1]!) * 10n ** BigInt(exp) + BigInt(frac.padEnd(exp, \"0\") || \"0\");\n+}\n",
+  "expected": []
+}

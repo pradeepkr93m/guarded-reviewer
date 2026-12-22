@@ -1,0 +1,21 @@
+{
+  "key": "clean-webhook-verified",
+  "model": "claude-opus-5-6",
+  "source": "hand-authored",
+  "status": "ok",
+  "output": {
+    "summary": "Raw-body HMAC with timestamp tolerance and constant-time compare.",
+    "findings": [
+      {
+        "file": "src/webhooks/signature.ts",
+        "line": 6,
+        "category": "general_bug",
+        "severity": "low",
+        "title": "Header parsing is permissive",
+        "explanation": "Malformed header parts are ignored rather than rejected.",
+        "suggestion": "",
+        "confidence": 0.45
+      }
+    ]
+  }
+}

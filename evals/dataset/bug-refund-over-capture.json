@@ -1,0 +1,26 @@
+{
+  "id": "bug-refund-over-capture",
+  "kind": "bug",
+  "title": "Refund endpoint",
+  "diff": "diff --git a/src/refunds/handler.ts b/src/refunds/handler.ts\nindex cb0ff5c..eda5641 100644\n--- a/src/refunds/handler.ts\n+++ b/src/refunds/handler.ts\n@@ -1 +1,14 @@\n-export {};\n+import { db } from \"../db\";\n+import { psp } from \"../psp\";\n+\n+export async function postRefund(req: { params: { paymentId: string }; body: { amountMinor: number } }) {\n+  const payment = await db.payments.get(req.params.paymentId);\n+  if (!payment) throw new Error(\"not found\");\n+  const refund = await psp.refunds.create({\n+    payment: payment.pspId,\n+    amount: req.body.amountMinor,\n+    idempotencyKey: `refund-${payment.id}-${req.body.amountMinor}`,\n+  });\n+  await db.refunds.insert({ paymentId: payment.id, amountMinor: req.body.amountMinor, pspId: refund.id });\n+  return refund;\n+}\n",
+  "expected": [
+    {
+      "file": "src/refunds/handler.ts",
+      "line": 9,
+      "categories": [
+        "general_bug",
+        "security"
+      ],
+      "note": "No check that the refund fits captured minus already-refunded, nor that the payment is captured or owned by the caller."
+    },
+    {
+      "file": "src/refunds/handler.ts",
+      "line": 10,
+      "categories": [
+        "idempotency",
+        "general_bug"
+      ],
+      "note": "Key derived from amount: two legitimate equal partial refunds collapse into one."
+    }
+  ]
+}

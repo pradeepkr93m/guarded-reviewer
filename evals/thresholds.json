@@ -1,0 +1,7 @@
+{
+  "minPrecision": 0.75,
+  "minRecall": 0.7,
+  "maxCleanFalseAlarmRate": 0.2,
+  "maxCostUsd": 3,
+  "maxP95LatencyMs": 120000
+}
